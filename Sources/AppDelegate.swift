@@ -22,6 +22,31 @@ enum AppActions {
     }
 }
 
+/// Значки строки меню.
+enum StatusIcon {
+    static let normal: NSImage? = {
+        let img = NSImage(systemSymbolName: "camera.viewfinder", accessibilityDescription: "Kadr")
+        img?.isTemplate = true
+        return img
+    }()
+
+    /// Та же рамка с чашкой внутри.
+    static let awake: NSImage? = {
+        guard let frame = NSImage(systemSymbolName: "viewfinder", accessibilityDescription: nil),
+              let cup = NSImage(systemSymbolName: "cup.and.saucer.fill", accessibilityDescription: nil) else { return normal }
+        let size = frame.size
+        let w = size.width * 0.58, h = w * cup.size.height / cup.size.width
+        let img = NSImage(size: size, flipped: false) { r in
+            frame.draw(in: r)
+            cup.draw(in: NSRect(x: r.midX - w / 2, y: r.midY - h / 2, width: w, height: h))
+            return true
+        }
+        img.isTemplate = true
+        img.accessibilityDescription = "Kadr"
+        return img
+    }()
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var statusItem: NSStatusItem!
     let editOnly: URL?
@@ -72,12 +97,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // У профиля своё имя для состояния значка — не делит его с настоящим Kadr.
         if let p = Profile.name { statusItem.autosaveName = "KadrProfile-\(p)" }
         if let b = statusItem.button {
-            let img = NSImage(systemSymbolName: "camera.viewfinder", accessibilityDescription: "Kadr")
-            img?.isTemplate = true
-            b.image = img
-            b.toolTip = Profile.name.map { Lf("Kadr — profile %@", $0) } ?? L("Kadr — screenshots")
             b.setAccessibilityIdentifier("kadr.statusItem")
         }
+        updateStatusIcon()
         applyStatusItemVisibility()
         statusObserver = Prefs.d.observe(\.showStatusItem, options: [.new]) { [weak self] _, _ in
             DispatchQueue.main.async {
@@ -95,6 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.autoenablesItems = false
         statusItem.menu = menu
 
+        KeepAwake.shared.onChange = { [weak self] old, new in self?.keepAwakeChanged(old, new) }
         HotkeyCenter.shared.onAction = { [weak self] a in self?.perform(a) }
         HotkeyCenter.shared.reload()
 
@@ -161,6 +184,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let hideForTests = Profile.name != nil && ProcessInfo.processInfo.environment["KADR_HIDE_STATUS_ITEM"] == "1"
         item.isVisible = Prefs.showStatusItem && !hideForTests
         KadrLog.write("значок в строке меню: \(item.isVisible ? "показан" : "скрыт")")
+    }
+
+    /// Обычный значок — камера в рамке; пока Мак не спит — чашка в той же рамке.
+    private func updateStatusIcon() {
+        guard let b = statusItem?.button else { return }
+        let awake = KeepAwake.shared.mode != .off
+        b.image = awake ? StatusIcon.awake : StatusIcon.normal
+        switch KeepAwake.shared.mode {
+        case .off: b.toolTip = Profile.name.map { Lf("Kadr — profile %@", $0) } ?? L("Kadr — screenshots")
+        case .indefinite: b.toolTip = L("Mac Will Stay Awake")
+        case .app(_, let name): b.toolTip = Lf("Awake While %@ Is Open", name)
+        }
+    }
+
+    private func keepAwakeChanged(_ old: KeepAwake.Mode, _ new: KeepAwake.Mode) {
+        updateStatusIcon()
+        switch new {
+        case .indefinite: HUD.show(L("Mac Will Stay Awake"), symbol: "cup.and.saucer.fill")
+        case .app(_, let name): HUD.show(Lf("Awake While %@ Is Open", name), symbol: "cup.and.saucer.fill")
+        case .off where old == .off: HUD.show(L("Couldn’t Keep the Mac Awake"), symbol: "exclamationmark.triangle.fill")
+        case .off: HUD.show(L("Mac Can Sleep Again"), symbol: "moon.zzz.fill")
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -236,6 +281,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         pause.state = ClipMonitor.shared.paused ? .on : .off
         menu.addItem(pause)
         menu.addItem(.separator())
+        let awake = item(HotkeyAction.awake.title, symbol: HotkeyAction.awake.symbol, action: #selector(toggleKeepAwake))
+        if let spec = Prefs.hotkey(.awake), !spec.menuKeyEquivalent.isEmpty {
+            awake.keyEquivalent = spec.menuKeyEquivalent
+            awake.keyEquivalentModifierMask = spec.modifiers
+        }
+        awake.state = KeepAwake.shared.mode == .off ? .off : .on
+        menu.addItem(awake)
+        let awakeApp = item(L("Keep Awake While App Is Open"), symbol: "app.badge.checkmark", action: nil)
+        awakeApp.submenu = keepAwakeAppsMenu()
+        menu.addItem(awakeApp)
+        menu.addItem(.separator())
 
         let histItem = item(L("Recent Captures"), symbol: "clock.arrow.circlepath", action: nil)
         let hist = NSMenu()
@@ -272,6 +328,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(quit)
     }
 
+    /// Открытые программы: та, в которой работают сейчас, — первой.
+    private func keepAwakeAppsMenu() -> NSMenu {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let apps = NSWorkspace.shared.runningApplications
+            .filter { $0.activationPolicy == .regular && !$0.isTerminated }
+            .sorted { a, b in
+                if (a.processIdentifier == front) != (b.processIdentifier == front) { return a.processIdentifier == front }
+                return (a.localizedName ?? "").localizedStandardCompare(b.localizedName ?? "") == .orderedAscending
+            }
+        for app in apps {
+            let it = NSMenuItem(title: app.localizedName ?? app.bundleIdentifier ?? "?", action: #selector(toggleKeepAwakeApp(_:)), keyEquivalent: "")
+            it.target = self
+            it.representedObject = app
+            let icon = app.icon?.copy() as? NSImage
+            icon?.size = NSSize(width: 16, height: 16)
+            it.image = icon
+            if case .app(let pid, _) = KeepAwake.shared.mode, pid == app.processIdentifier { it.state = .on }
+            menu.addItem(it)
+        }
+        return menu
+    }
+
     private func item(_ title: String, symbol: String, action: Selector?) -> NSMenuItem {
         let it = NSMenuItem(title: title, action: action, keyEquivalent: "")
         it.target = self
@@ -303,6 +383,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func toggleClipHistory() {
         // Дать меню закрыться, затем открыть у курсора.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { ClipHistoryPanel.shared.toggle() }
+    }
+
+    @objc private func toggleKeepAwake() { KeepAwake.shared.toggle() }
+
+    @objc private func toggleKeepAwakeApp(_ sender: NSMenuItem) {
+        guard let app = sender.representedObject as? NSRunningApplication else { return }
+        KeepAwake.shared.toggle(app: app)
     }
 
     @objc private func toggleClipPause() { ClipMonitor.shared.paused.toggle() }
@@ -343,6 +430,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .shelf: ShelfPanel.open()
         case .textShelf: TextShelfPanel.shared.toggle(at: NSEvent.mouseLocation)
         case .clipboard: ClipHistoryPanel.shared.toggle()
+        case .awake: KeepAwake.shared.toggle()
         }
     }
 

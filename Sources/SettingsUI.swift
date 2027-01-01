@@ -186,6 +186,7 @@ struct SettingsView: View {
     @AppStorage("copySoundVolume", store: Prefs.d) private var copySoundVolume = 0.6
     @AppStorage("clipEdgeSide", store: Prefs.d) private var clipEdgeSide = "right"
     @AppStorage("clipEdgeDelay", store: Prefs.d) private var clipEdgeDelay = 0.25
+    @AppStorage("keepAwakeDisplay", store: Prefs.d) private var keepAwakeDisplay = true
     @AppStorage("clipIgnore", store: Prefs.d) private var clipIgnore = ClipRecorder.defaultIgnore.joined(separator: "\n")
     @StateObject private var folderModel = FolderModel()
     private var folder: String { folderModel.path }
@@ -333,6 +334,13 @@ struct SettingsView: View {
             }
             .onChange(of: clipMaxItems) { _, _ in ClipStore.shared.applyLimitsFromPrefs() }
             .onChange(of: clipMaxDays) { _, _ in ClipStore.shared.applyLimitsFromPrefs() }
+            Section("Keep Awake") {
+                Toggle("Keep the display on too", isOn: $keepAwakeDisplay)
+                Text("Turn it on with the shortcut or from the Kadr menu. It lasts until you turn it off, or until the app you picked quits. Closing the lid still puts the Mac to sleep.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .onChange(of: keepAwakeDisplay) { _, _ in KeepAwake.shared.reapply() }
             Section("General") {
                 Toggle("Show icon in menu bar", isOn: $showStatusItem)
                 Text("If the icon isn’t visible, macOS may have hidden it: System Settings → Menu Bar → allow Kadr. On a laptop it can also hide behind the notch. You can always open these settings by launching Kadr again from Applications.")

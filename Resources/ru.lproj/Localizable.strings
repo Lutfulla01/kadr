@@ -26,6 +26,7 @@
 "All items except pinned ones will be deleted. You can’t undo this." = "Будут удалены все записи, кроме закреплённых. Это нельзя отменить.";
 "All items except pinned ones will be removed. This can’t be undone." = "Удалятся все записи, кроме закреплённых. Вернуть их будет нельзя.";
 "Arrow" = "Стрелка";
+"Awake While %@ Is Open" = "Мак не уснёт, пока работает %@";
 "Black" = "Чёрный";
 "Blue" = "Синий";
 "Cancel" = "Отмена";
@@ -65,6 +66,7 @@
 "Couldn't open the screenshot" = "Не удалось открыть снимок";
 "Couldn't prepare the file" = "Не удалось подготовить файл";
 "Couldn't save the file" = "Не удалось сохранить файл";
+"Couldn’t Keep the Mac Awake" = "Не удалось запретить сон";
 "Couldn’t Save Screenshot" = "Не удалось сохранить снимок";
 "Counter" = "Нумерация";
 "Crop" = "Обрезка";
@@ -114,10 +116,13 @@
 "Kadr Settings" = "Настройки Kadr";
 "Kadr — profile %@" = "Kadr — профиль %@";
 "Kadr — screenshots" = "Kadr — снимки экрана";
+"Keep Awake" = "Не спать";
+"Keep Awake While App Is Open" = "Не спать, пока открыта программа";
 "Keep history for" = "Удалять старше";
 "Keep open after pasting" = "Не прятать после вставки";
 "Keep Shelf Open" = "Не скрывать полку";
 "Keep table rows (columns separated by tabs)" = "Сохранять строки таблиц (колонки через Tab)";
+"Keep the display on too" = "Не гасить и экран";
 "Keyboard Shortcuts" = "Горячие клавиши";
 "Language" = "Язык";
 "Launch at login" = "Запускать при входе";
@@ -127,6 +132,8 @@
 "Link" = "Ссылка";
 "Links" = "Ссылки";
 "Low" = "Низкая";
+"Mac Can Sleep Again" = "Мак снова может уснуть";
+"Mac Will Stay Awake" = "Мак не уснёт";
 "macOS didn’t allow drag tracking, so shaking won’t work. Open a shelf with the shortcut or from the menu." = "Система не дала следить за перетаскиванием: встряхивание не сработает, полка открывается сочетанием или из меню.";
 "Medium" = "Средняя";
 "Medium line, text size" = "Средняя линия, размер текста";
@@ -251,6 +258,7 @@
 "Three-finger press on selected text copies it" = "Нажатие тремя пальцами при выделенном тексте — копировать";
 "To paste for you, Kadr needs Accessibility access" = "Чтобы вставлять за вас, включите Kadr в «Универсальном доступе»";
 "To Shelf (⌘D)" = "На полку (⌘D)";
+"Turn it on with the shortcut or from the Kadr menu. It lasts until you turn it off, or until the app you picked quits. Closing the lid still puts the Mac to sleep." = "Включается сочетанием или из меню Kadr. Работает, пока не выключите или пока не закроется выбранная программа. С закрытой крышкой Мак всё равно уснёт.";
 "Type Shortcut…" = "Нажмите сочетание…";
 "Undo" = "Отменить";
 "Undo (⌘Z)" = "Отменить (⌘Z)";

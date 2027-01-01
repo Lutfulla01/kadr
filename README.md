@@ -43,6 +43,9 @@ Questions, bugs and ideas: [r/Kadr](https://www.reddit.com/r/Kadr/).
 - Optional three-finger trackpad press (off by default): copies the selected text if there is a selection,
   otherwise toggles the history panel. If three-finger drag is on in System Settings, Kadr leaves it alone and the
   gesture does nothing. The screen-edge panel is optional and off by default too.
+- Keep Awake (⌥⇧A): the Mac doesn't fall asleep until you turn it off, or until the app you pick in the menu quits.
+  While it's on, the menu bar icon shows a cup. The display can stay on too or be allowed to turn off (Settings).
+  Closing the lid still puts the Mac to sleep.
 - A short welcome tour on first launch that shows the gestures and shortcuts (Skip, Back, Continue, arrow keys).
   Open it again from the menu bar item ("Welcome Tour…") or Settings.
 - A soft synthesized tick on every new copy (can be turned off, volume in Settings).
@@ -59,6 +62,7 @@ Questions, bugs and ideas: [r/Kadr](https://www.reddit.com/r/Kadr/).
 | ⌥⇧D | new shelf |
 | ⌥⇧T | text shelf |
 | ⌥⇧V | clipboard history |
+| ⌥⇧A | keep awake on / off |
 
 All hotkeys can be changed in Settings.
 
@@ -147,6 +151,9 @@ Kadr не ходит в сеть: в нём нет телеметрии, про�
   - тот же жест прячет панель;
   - если в системе включено перетаскивание тремя пальцами, Kadr его не трогает и жест не работает.
 - **Панель у края экрана:** история по упору курсора в край. По желанию, по умолчанию выключена.
+- **Не спать (⌥⇧A).** Мак не засыпает, пока режим не выключите или пока не закроется программа, выбранная в меню.
+  Пока режим включён, в строке меню вместо камеры чашка. Экран при этом тоже не гаснет, но это можно отключить
+  в настройках. С закрытой крышкой Мак всё равно уснёт.
 - **Знакомство при первом запуске:** короткий тур по жестам и сочетаниям (пропустить, назад, дальше, стрелки).
   Открыть снова: «Welcome Tour…» в меню Kadr или кнопка в настройках.
 - **Звук при копировании:** короткий мягкий «тик», свой синтезированный; выключается и регулируется в настройках.
@@ -166,6 +173,7 @@ Kadr не ходит в сеть: в нём нет телеметрии, про�
 | Новая полка | ⌥⇧D |
 | Текстовая полка | ⌥⇧T |
 | История буфера | ⌥⇧V |
+| Не спать: включить / выключить | ⌥⇧A |
 | Скопировать выделение или открыть / спрятать историю | нажатие тачпада тремя пальцами |
 
 Все сочетания меняются в «Настройки…» (меню значка Kadr).
@@ -306,6 +314,7 @@ Kadr не меняет системные настройки и не трога�
 | `Sources/EdgePanel.swift` | вызов панели истории упором курсора в край экрана |
 | `Sources/Gesture.swift` | нажатие тачпада тремя пальцами (MultitouchSupport + event tap), копирование выделения |
 | `Sources/Sound.swift` | звук копирования: готовый буфер, AVAudioEngine, не чаще раза в 120 мс |
+| `Sources/KeepAwake.swift` | режим «Не спать»: запреты сна IOKit, привязка к программе |
 | `Sources/Hotkeys.swift` | глобальные сочетания через Carbon `RegisterEventHotKey` |
 | `Sources/Prefs.swift` | настройки (UserDefaults) и описание сочетаний |
 | `Sources/SettingsUI.swift` | окно настроек (SwiftUI) |
@@ -332,6 +341,7 @@ $K --render-test in.png out.png      # нарисовать набор поме�
 $K --shake-test                      # детектор встряхивания
 $K --split-test                      # деление текста на фразы
 $K --gesture-test                    # логика жеста на поддельных кадрах тачпада
+$K --awake-test                      # «Не спать»: запреты сна и привязка (ненадолго запускает скрытый Калькулятор)
 ```
 
 **Тестовый профиль.** С `KADR_PROFILE=<имя>` у Kadr всё своё: настройки, папка данных, ключ в связке ключей

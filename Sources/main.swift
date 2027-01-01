@@ -5,6 +5,7 @@
 //   Kadr --status                      — состояние разрешений, автозапуска и сочетаний
 //   Kadr --shelf <файлы…> [--expand] [--actions] — открыть полку с файлами
 //   Kadr --shake-test                  — проверка детектора встряхивания
+//   Kadr --awake-test                  — проверка режима «Не спать» (на пару секунд открывает свою копию Калькулятора)
 //   Kadr --text-shelf [--pinned]       — показать текстовую полку (файл можно подменить KADR_TEXTSHELF_STORE)
 //   KADR_PROFILE=<имя> Kadr            — отдельный тестовый профиль (свои настройки, данные, ключ, замок)
 //   KADR_PROFILE=<имя> Kadr --profile-state       — сводка состояния профиля в JSON (только чтение)
@@ -131,6 +132,10 @@ if args.contains("--split-test") {
 
 if args.contains("--shake-test") {
     exit(ShakeSelfTest.run() ? 0 : 1)
+}
+
+if args.contains("--awake-test") {
+    exit(KeepAwakeSelfTest.run() ? 0 : 1)
 }
 
 if let i = args.firstIndex(of: "--drop-test") {

@@ -2,6 +2,14 @@
 
 [Русская версия ниже](#russian)
 
+## 1.11
+
+- Keep Awake: the Mac doesn't fall asleep while it's on. ⌥⇧A turns it on until you turn it off; the same shortcut turns it off. The shortcut can be changed in Settings.
+- "Keep Awake While App Is Open" in the Kadr menu ties it to a running app: when the app quits, Keep Awake turns off by itself.
+- While it's on, the menu bar icon shows a cup instead of the camera.
+- Settings → Keep Awake: "Keep the display on too" (on by default). Turn it off to let the display go dark while the Mac keeps working.
+- Closing the lid still puts the Mac to sleep. Quitting Kadr turns Keep Awake off.
+
 ## 1.10
 
 - Welcome tour on first launch: 8 animated pages. Gestures come first (three-finger press, shake, screen edge) with their toggles right on the page, then capture, markup, clipboard history and permissions. Skip, Back and Continue buttons, arrow keys, Esc and Return.
@@ -105,6 +113,14 @@
 <a id="russian"></a>
 
 # Изменения
+
+## 1.11
+
+- «Не спать»: пока режим включён, Мак не засыпает. ⌥⇧A включает его бессрочно, то же сочетание выключает. Сочетание меняется в настройках.
+- «Не спать, пока открыта программа» в меню Kadr привязывает режим к открытой программе: она закрылась, и режим выключился сам.
+- Пока режим включён, в строке меню вместо камеры чашка.
+- Настройки → «Не спать»: «Не гасить и экран» (по умолчанию включено). Выключите, если экрану можно гаснуть, пока Мак работает.
+- С закрытой крышкой Мак всё равно уснёт. При выходе из Kadr режим выключается.
 
 ## 1.10
 

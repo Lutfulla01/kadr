@@ -62,6 +62,8 @@ enum RuntimeState {
             "clipPaused": ClipMonitor.shared.paused,
             "clipKey": ClipStore.shared.keyState.rawValue,
             "pasting": SequentialPaster.busy,
+            "keepAwake": "\(KeepAwake.shared.mode)",
+            "hotkeysFailed": HotkeyCenter.shared.failed.map { $0.rawValue }.sorted(),
         ]
     }
 

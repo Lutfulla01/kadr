@@ -44,7 +44,7 @@ struct HotkeySpec: Equatable {
 }
 
 enum HotkeyAction: String, CaseIterable {
-    case area, window, screen, ocr, shelf, textShelf, clipboard   // новые — только в конец (номера сочетаний)
+    case area, window, screen, ocr, shelf, textShelf, clipboard, awake   // новые — только в конец (номера сочетаний)
 
     /// Действия-снимки (в меню идут первым блоком).
     static let captureCases: [HotkeyAction] = [.area, .window, .screen, .ocr]
@@ -58,6 +58,7 @@ enum HotkeyAction: String, CaseIterable {
         case .shelf: return L("New Shelf")
         case .textShelf: return L("Text Shelf")
         case .clipboard: return L("Clipboard History")
+        case .awake: return L("Keep Awake")
         }
     }
 
@@ -70,6 +71,7 @@ enum HotkeyAction: String, CaseIterable {
         case .shelf: return "tray"
         case .textShelf: return "text.badge.plus"
         case .clipboard: return "doc.on.clipboard"
+        case .awake: return "cup.and.saucer"
         }
     }
 
@@ -83,6 +85,7 @@ enum HotkeyAction: String, CaseIterable {
         case .shelf: return HotkeySpec(keyCode: UInt32(kVK_ANSI_D), modifiers: m)
         case .textShelf: return HotkeySpec(keyCode: UInt32(kVK_ANSI_T), modifiers: m)
         case .clipboard: return HotkeySpec(keyCode: UInt32(kVK_ANSI_V), modifiers: m)
+        case .awake: return HotkeySpec(keyCode: UInt32(kVK_ANSI_A), modifiers: m)
         }
     }
 }
@@ -131,6 +134,7 @@ enum Prefs {
             "clipGestureCopy": true,
             "clipEdgeSide": "right",
             "clipEdgeDelay": 0.25,
+            "keepAwakeDisplay": true,
         ])
     }
 
@@ -168,6 +172,7 @@ enum Prefs {
     static var copySound: Bool { d.bool(forKey: "copySound") }
     static var copySoundVolume: Double { let v = d.double(forKey: "copySoundVolume"); return min(max(v, 0), 1) }
     static var showStatusItem: Bool { d.bool(forKey: "showStatusItem") }
+    static var keepAwakeDisplay: Bool { d.bool(forKey: "keepAwakeDisplay") }
     static var clipEdge: Bool { d.bool(forKey: "clipEdge") }
     static var clipGesture: Bool { d.bool(forKey: "clipGesture") }
     static var clipGestureCopy: Bool { d.bool(forKey: "clipGestureCopy") }
